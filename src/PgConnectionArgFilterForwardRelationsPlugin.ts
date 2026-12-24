@@ -38,6 +38,17 @@ const pgConnectionFilterApplySingleRelation = EXPORTABLE(
           }.${sql.identifier(remoteAttribute as string)}`
         );
       });
+      // The filter type of an `@enum` table is the enum's own filter, so its
+      // operators apply to the attribute the enum is built from.
+      const enumAttribute =
+        foreignTable.codec.extensions?.tags?.enum &&
+        foreignTable.uniques.find((u) => u.isPrimary)?.attributes[0];
+      if (enumAttribute) {
+        $subQuery.extensions.pgFilterAttribute = {
+          codec: foreignTable.codec.attributes![enumAttribute].codec,
+          expression: sql`${$subQuery.alias}.${sql.identifier(enumAttribute)}`,
+        };
+      }
       $subQuery.ignoreUnlessAmended();
       return $subQuery;
     },

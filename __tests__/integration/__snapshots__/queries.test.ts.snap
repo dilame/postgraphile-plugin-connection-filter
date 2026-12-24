@@ -9494,6 +9494,20 @@ exports[`relations.graphql 1`] = `
     "children_some_or_empty": {
       "totalCount": 5,
     },
+    "enumTable_byUniqueAttribute_in_large": {
+      "nodes": [
+        {
+          "id": 2,
+        },
+      ],
+    },
+    "enumTable_equalTo_large": {
+      "nodes": [
+        {
+          "id": 2,
+        },
+      ],
+    },
     "filterableClosuresByDescendantId_some_filterableByAncestorId_name_equalTo_Test": {
       "nodes": [
         {

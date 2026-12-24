@@ -155,7 +155,7 @@ beforeAll(async () => {
       ),
       createPostGraphileSchema(
         pool,
-        ["p"],
+        ["p", "enum_tables"],
         {
           skipPlugins: [PgConditionArgumentPlugin],
           graphileBuildOptions: {

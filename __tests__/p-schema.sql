@@ -318,3 +318,22 @@ create table p.filterable_closure (
   depth integer not null
 );
 comment on table p.filterable_closure is E'@omit all';
+
+-- Table-based enums
+
+drop schema if exists enum_tables cascade;
+
+create schema enum_tables;
+
+create table enum_tables.size (
+  code text primary key,
+  sort_order int not null unique
+);
+
+comment on table enum_tables.size is E'@enum';
+
+create table enum_tables.shirt (
+  id serial primary key,
+  size_code text references enum_tables.size (code),
+  size_sort_order int references enum_tables.size (sort_order)
+);

@@ -109,3 +109,12 @@ insert into p.filterable_closure (ancestor_id, descendant_id, depth) values
   (1, 2, 1),
   (2, 3, 1),
   (1, 3, 2);
+
+insert into enum_tables.size(code, sort_order) values
+  ('small', 1),
+  ('large', 2);
+
+insert into enum_tables.shirt(id, size_code, size_sort_order) values
+  (1, 'small', 1),
+  (2, 'large', 2),
+  (3, null, null);
