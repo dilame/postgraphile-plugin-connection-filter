@@ -1,0 +1,5 @@
+query {
+  sharedAttribute_equalTo_2: allTopics(zzz_filter: {position: {zzz_equalTo: 2}}) { nodes { id } }
+  sharedAttribute_isNull: allTopics(zzz_filter: {position: {zzz_isNull: true}}) { nodes { id } }
+  or_sharedAttribute_title: allTopics(zzz_filter: {zzz_or: [{position: {zzz_equalTo: 2}}, {title: {zzz_equalTo: "topic1"}}]}) { nodes { id } }
+}

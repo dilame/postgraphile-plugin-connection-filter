@@ -155,7 +155,7 @@ beforeAll(async () => {
       ),
       createPostGraphileSchema(
         pool,
-        ["p"],
+        ["p", "polymorphic"],
         {
           skipPlugins: [PgConditionArgumentPlugin],
           graphileBuildOptions: {
@@ -230,6 +230,7 @@ for (const queryFileName of queryFileNames) {
       "types.macaddr.graphql": gqlSchemas.networkScalars,
       "arrayTypes.cidrArray.graphql": gqlSchemas.networkScalars,
       "arrayTypes.macaddrArray.graphql": gqlSchemas.networkScalars,
+      "relationalPolymorphism.graphql": gqlSchemas.relations,
       "relations.graphql": gqlSchemas.relations,
       "simpleCollections.graphql": gqlSchemas.simpleCollections,
       "nullAndEmptyAllowed.graphql": gqlSchemas.nullAndEmptyAllowed,

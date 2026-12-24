@@ -8998,6 +8998,37 @@ exports[`rangeTypes.timestamptzRange.graphql 1`] = `
 }
 `;
 
+exports[`relationalPolymorphism.graphql 1`] = `
+{
+  "data": {
+    "or_sharedAttribute_title": {
+      "nodes": [
+        {
+          "id": 1,
+        },
+        {
+          "id": 2,
+        },
+      ],
+    },
+    "sharedAttribute_equalTo_2": {
+      "nodes": [
+        {
+          "id": 2,
+        },
+      ],
+    },
+    "sharedAttribute_isNull": {
+      "nodes": [
+        {
+          "id": 3,
+        },
+      ],
+    },
+  },
+}
+`;
+
 exports[`relations.graphql 1`] = `
 {
   "data": {

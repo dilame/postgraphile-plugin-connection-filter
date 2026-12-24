@@ -2,8 +2,10 @@ import type {
   PgCodecAttribute,
   PgCodecWithAttributes,
   PgConditionCapableParent,
+  PgResource,
 } from "@dataplan/pg";
 import type { GraphQLInputObjectType } from "graphql";
+import type { SQL } from "pg-sql2";
 import { isEmpty } from "./utils";
 import { EXPORTABLE } from "./EXPORTABLE";
 
@@ -18,6 +20,8 @@ const pgConnectionFilterApplyAttribute = EXPORTABLE(
       attribute: PgCodecAttribute,
       connectionFilterAllowEmptyObjectInput: boolean | undefined,
       connectionFilterAllowNullInput: boolean | undefined,
+      viaResource: PgResource | null,
+      sql: GraphileBuild.Build["sql"],
       queryBuilder: PgConditionCapableParent,
       value: unknown
     ) => {
@@ -41,6 +45,33 @@ const pgConnectionFilterApplyAttribute = EXPORTABLE(
         );
       }
       const condition = new PgCondition(queryBuilder);
+      if (viaResource) {
+        // The attribute is on a related table. We might be inside `or` or
+        // another relation's filter, so we can't join to it.
+        const { relation, ...target } = viaResource.resolveVia(
+          attribute.via!,
+          attributeName
+        );
+        const { remoteResource, localAttributes, remoteAttributes } = relation;
+        const $subQuery = condition.existsPlan({
+          tableExpression: remoteResource.from as SQL,
+          alias: remoteResource.name,
+        });
+        localAttributes.forEach((localAttribute, i) => {
+          $subQuery.where(
+            sql`${condition.alias}.${sql.identifier(localAttribute)} = ${
+              $subQuery.alias
+            }.${sql.identifier(remoteAttributes[i])}`
+          );
+        });
+        $subQuery.ignoreUnlessAmended();
+        $subQuery.extensions.pgFilterAttribute = {
+          fieldName,
+          attributeName: target.attributeName,
+          attribute: target.attribute,
+        };
+        return $subQuery;
+      }
       condition.extensions.pgFilterAttribute = {
         fieldName,
         attributeName,
@@ -68,6 +99,7 @@ export const PgConnectionArgFilterAttributesPlugin: GraphileConfig.Plugin = {
           inflection,
           connectionFilterOperatorsDigest,
           dataplanPg: { PgCondition },
+          sql,
           EXPORTABLE,
         } = build;
         const {
@@ -106,6 +138,9 @@ export const PgConnectionArgFilterAttributesPlugin: GraphileConfig.Plugin = {
             connectionFilterAllowEmptyObjectInput,
             connectionFilterAllowNullInput,
           } = build.options;
+          const viaResource = attribute.via
+            ? build.pgTableResource(codec)
+            : null;
           fields = build.extend(
             fields,
             {
@@ -126,7 +161,9 @@ export const PgConnectionArgFilterAttributesPlugin: GraphileConfig.Plugin = {
                       connectionFilterAllowEmptyObjectInput,
                       connectionFilterAllowNullInput,
                       fieldName,
-                      pgConnectionFilterApplyAttribute
+                      pgConnectionFilterApplyAttribute,
+                      sql,
+                      viaResource
                     ) =>
                       function (
                         queryBuilder: PgConditionCapableParent,
@@ -139,6 +176,8 @@ export const PgConnectionArgFilterAttributesPlugin: GraphileConfig.Plugin = {
                           attribute,
                           connectionFilterAllowEmptyObjectInput,
                           connectionFilterAllowNullInput,
+                          viaResource,
+                          sql,
                           queryBuilder,
                           value
                         );
@@ -151,6 +190,8 @@ export const PgConnectionArgFilterAttributesPlugin: GraphileConfig.Plugin = {
                       connectionFilterAllowNullInput,
                       fieldName,
                       pgConnectionFilterApplyAttribute,
+                      sql,
+                      viaResource,
                     ]
                   ),
                 })

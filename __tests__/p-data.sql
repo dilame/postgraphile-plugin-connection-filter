@@ -109,3 +109,13 @@ insert into p.filterable_closure (ancestor_id, descendant_id, depth) values
   (1, 2, 1),
   (2, 3, 1),
   (1, 3, 2);
+
+insert into polymorphic.items(id, type, position) values
+  (1, 'TOPIC', 1),
+  (2, 'TOPIC', 2),
+  (3, 'TOPIC', null);
+
+insert into polymorphic.topics(id, title) values
+  (1, 'topic1'),
+  (2, 'topic2'),
+  (3, 'topic3');
