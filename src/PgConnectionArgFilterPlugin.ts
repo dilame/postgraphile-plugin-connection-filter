@@ -1,5 +1,9 @@
 import type { PgSelectStep, PgCodec, PgSelectQueryBuilder } from "@dataplan/pg";
-import type { ConnectionStep, FieldArg } from "grafast";
+import type {
+  ConnectionStep,
+  FieldArg,
+  GrafastFieldConfigArgumentMap,
+} from "grafast";
 import type {
   GraphQLInputType,
   GraphQLOutputType,
@@ -405,159 +409,162 @@ export const PgConnectionArgFilterPlugin: GraphileConfig.Plugin = {
       },
 
       // Add `filter` input argument to connection and simple collection types
-      GraphQLObjectType_fields_field_args(args, build, context) {
-        const {
-          extend,
-          inflection,
-          EXPORTABLE,
-          dataplanPg: { PgCondition },
-        } = build;
-        const {
-          scope: {
-            isPgFieldConnection,
-            isPgFieldSimpleCollection,
-            pgFieldResource: resource,
-            pgFieldCodec,
-            fieldName,
-          },
-          Self,
-        } = context;
-
-        const shouldAddFilter =
-          isPgFieldConnection || isPgFieldSimpleCollection;
-        if (!shouldAddFilter) return args;
-
-        const codec = (pgFieldCodec ?? resource?.codec) as PgCodec;
-        if (!codec) return args;
-
-        // Procedures get their own special behavior
-        const desiredBehavior = resource?.parameters ? "filterProc" : "filter";
-
-        // TODO: should factor in connectionFilterComputedColumns different.
-        // 'queryField:list' and 'queryField:connection' behaviours are for setof functions.
-        // 'typeField:list' and 'typeField:connection' behaviours are for computed attributes functions.
-
-        if (
-          resource
-            ? !build.behavior.pgResourceMatches(resource, desiredBehavior)
-            : !build.behavior.pgCodecMatches(codec, desiredBehavior)
-        ) {
-          /*
-          console.log(`NO FILTER: ${source.name}`, {
-            behavior,
-            defaultBehavior,
-          });
-          */
-          return args;
-        }
-
-        const returnCodec = codec;
-        const nodeType = build.getGraphQLTypeByPgCodec(
-          returnCodec,
-          "output"
-        ) as GraphQLOutputType & GraphQLNamedType;
-        if (!nodeType) {
-          return args;
-        }
-        const nodeTypeName = nodeType.name;
-        const filterTypeName = inflection.filterType(nodeTypeName);
-
-        const FilterType = build.getTypeByName(filterTypeName) as
-          | GraphQLInputType
-          | undefined;
-        if (!FilterType) {
-          return args;
-        }
-
-        const assertAllowed = makeAssertAllowed(build);
-
-        const attributeCodec =
-          resource?.parameters && !resource?.codec.attributes
-            ? resource.codec
-            : null;
-
-        return extend(
-          args,
-          {
-            [inflection.pgConnectionFilterBuiltin("filter")]: {
-              description:
-                "A filter to be used in determining which values should be returned by the collection.",
-              type: FilterType,
-              ...(isPgFieldConnection
-                ? {
-                    applyPlan: EXPORTABLE(
-                      (PgCondition, assertAllowed, attributeCodec) =>
-                        function (
-                          _: any,
-                          $connection: ConnectionStep<
-                            any,
-                            any,
-                            any,
-                            any,
-                            any,
-                            PgSelectStep
-                          >,
-                          fieldArg: FieldArg
-                        ) {
-                          const $pgSelect = $connection.getSubplan();
-                          fieldArg.apply(
-                            $pgSelect,
-                            (
-                              queryBuilder: PgSelectQueryBuilder,
-                              value: object | null
-                            ) => {
-                              assertAllowed(value, "object");
-                              if (value == null) return;
-                              const condition = new PgCondition(queryBuilder);
-                              if (attributeCodec) {
-                                condition.extensions.pgFilterAttribute = {
-                                  codec: attributeCodec,
-                                };
-                              }
-                              return condition;
-                            }
-                          );
-                        },
-                      [PgCondition, assertAllowed, attributeCodec]
-                    ),
-                  }
-                : {
-                    applyPlan: EXPORTABLE(
-                      (PgCondition, assertAllowed, attributeCodec) =>
-                        function (
-                          _: any,
-                          $pgSelect: PgSelectStep,
-                          fieldArg: FieldArg
-                        ) {
-                          fieldArg.apply(
-                            $pgSelect,
-                            (
-                              queryBuilder: PgSelectQueryBuilder,
-                              value: object | null
-                            ) => {
-                              assertAllowed(value, "object");
-                              if (value == null) return;
-                              const condition = new PgCondition(queryBuilder);
-                              if (attributeCodec) {
-                                condition.extensions.pgFilterAttribute = {
-                                  codec: attributeCodec,
-                                };
-                              }
-                              return condition;
-                            }
-                          );
-                        },
-                      [PgCondition, assertAllowed, attributeCodec]
-                    ),
-                  }),
-            },
-          },
-          `Adding connection filter arg to field '${fieldName}' of '${Self.name}'`
-        );
-      },
+      GraphQLObjectType_fields_field_args: commonFn,
     },
   },
 };
+
+function commonFn(
+  args: GrafastFieldConfigArgumentMap,
+  build: GraphileBuild.Build,
+  context: GraphileBuild.ContextObjectFieldsFieldArgs
+) {
+  const {
+    extend,
+    inflection,
+    EXPORTABLE,
+    dataplanPg: { PgCondition },
+  } = build;
+  const {
+    scope: {
+      isPgFieldConnection,
+      isPgFieldSimpleCollection,
+      pgFieldResource: resource,
+      pgFieldCodec,
+      fieldName,
+    },
+    Self,
+  } = context;
+
+  const shouldAddFilter = isPgFieldConnection || isPgFieldSimpleCollection;
+  if (!shouldAddFilter) return args;
+
+  const codec = (pgFieldCodec ?? resource?.codec) as PgCodec;
+  if (!codec) return args;
+
+  // Procedures get their own special behavior
+  const desiredBehavior = resource?.parameters ? "filterProc" : "filter";
+
+  // TODO: should factor in connectionFilterComputedColumns different.
+  // 'queryField:list' and 'queryField:connection' behaviours are for setof functions.
+  // 'typeField:list' and 'typeField:connection' behaviours are for computed attributes functions.
+
+  if (
+    resource
+      ? !build.behavior.pgResourceMatches(resource, desiredBehavior)
+      : !build.behavior.pgCodecMatches(codec, desiredBehavior)
+  ) {
+    /*
+    console.log(`NO FILTER: ${source.name}`, {
+      behavior,
+      defaultBehavior,
+    });
+    */
+    return args;
+  }
+
+  const returnCodec = codec;
+  const nodeType = build.getGraphQLTypeByPgCodec(
+    returnCodec,
+    "output"
+  ) as GraphQLOutputType & GraphQLNamedType;
+  if (!nodeType) {
+    return args;
+  }
+  const nodeTypeName = nodeType.name;
+  const filterTypeName = inflection.filterType(nodeTypeName);
+
+  const FilterType = build.getTypeByName(filterTypeName) as
+    | GraphQLInputType
+    | undefined;
+  if (!FilterType) {
+    return args;
+  }
+
+  const assertAllowed = makeAssertAllowed(build);
+
+  const attributeCodec =
+    resource?.parameters && !resource?.codec.attributes ? resource.codec : null;
+
+  return extend(
+    args,
+    {
+      [inflection.pgConnectionFilterBuiltin("filter")]: {
+        description:
+          "A filter to be used in determining which values should be returned by the collection.",
+        type: FilterType,
+        ...(isPgFieldConnection
+          ? {
+              applyPlan: EXPORTABLE(
+                (PgCondition, assertAllowed, attributeCodec) =>
+                  function (
+                    _: any,
+                    $connection: ConnectionStep<
+                      any,
+                      any,
+                      any,
+                      any,
+                      any,
+                      PgSelectStep
+                    >,
+                    fieldArg: FieldArg
+                  ) {
+                    const $pgSelect = $connection.getSubplan();
+                    fieldArg.apply(
+                      $pgSelect,
+                      (
+                        queryBuilder: PgSelectQueryBuilder,
+                        value: object | null
+                      ) => {
+                        assertAllowed(value, "object");
+                        if (value == null) return;
+                        const condition = new PgCondition(queryBuilder);
+                        if (attributeCodec) {
+                          condition.extensions.pgFilterAttribute = {
+                            codec: attributeCodec,
+                          };
+                        }
+                        return condition;
+                      }
+                    );
+                  },
+                [PgCondition, assertAllowed, attributeCodec]
+              ),
+            }
+          : {
+              applyPlan: EXPORTABLE(
+                (PgCondition, assertAllowed, attributeCodec) =>
+                  function (
+                    _: any,
+                    $pgSelect: PgSelectStep,
+                    fieldArg: FieldArg
+                  ) {
+                    fieldArg.apply(
+                      $pgSelect,
+                      (
+                        queryBuilder: PgSelectQueryBuilder,
+                        value: object | null
+                      ) => {
+                        assertAllowed(value, "object");
+                        if (value == null) return;
+                        const condition = new PgCondition(queryBuilder);
+                        if (attributeCodec) {
+                          condition.extensions.pgFilterAttribute = {
+                            codec: attributeCodec,
+                          };
+                        }
+                        return condition;
+                      }
+                    );
+                  },
+                [PgCondition, assertAllowed, attributeCodec]
+              ),
+            }),
+      },
+    },
+    `Adding connection filter arg to field '${fieldName}' of '${Self.name}'`
+  );
+}
 
 /*
 export interface AddConnectionFilterOperator {
