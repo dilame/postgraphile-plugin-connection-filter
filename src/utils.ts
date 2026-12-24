@@ -1,11 +1,14 @@
 import type {
   PgCodec,
+  PgCondition,
   PgRegistry,
   PgResource,
   PgResourceParameter,
 } from "@dataplan/pg";
 import type { GraphileBuild } from "graphile-build";
 import type {} from "graphile-build-pg";
+import type { PgSQL } from "pg-sql2";
+import { EXPORTABLE } from "./EXPORTABLE";
 
 export function isComputedScalarAttributeResource(
   s: PgResource<any, any, any, any, any>
@@ -120,3 +123,23 @@ export function makeAssertAllowed(build: GraphileBuild.Build) {
 export function isEmpty(o: unknown): o is Record<string, never> {
   return typeof o === "object" && o !== null && Object.keys(o).length === 0;
 }
+
+/**
+ * The filter type of an `@enum` table is the enum's own filter, so its
+ * operators apply to the attribute the enum is built from.
+ */
+export const setEnumAttribute = EXPORTABLE(
+  () => (foreignTable: PgResource, sql: PgSQL, $where: PgCondition) => {
+    const enumAttribute =
+      foreignTable.codec.extensions?.tags?.enum &&
+      foreignTable.uniques.find((u) => u.isPrimary)?.attributes[0];
+    if (enumAttribute) {
+      $where.extensions.pgFilterAttribute = {
+        codec: foreignTable.codec.attributes![enumAttribute].codec,
+        expression: sql`${$where.alias}.${sql.identifier(enumAttribute)}`,
+      };
+    }
+  },
+  [],
+  "setEnumAttribute"
+);

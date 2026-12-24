@@ -325,9 +325,15 @@ drop schema if exists enum_tables cascade;
 
 create schema enum_tables;
 
+create table enum_tables.size_system (
+  id int primary key
+);
+
 create table enum_tables.size (
   code text primary key,
-  sort_order int not null unique
+  sort_order int not null unique,
+  system_id int references enum_tables.size_system (id),
+  default_in_system_id int unique references enum_tables.size_system (id)
 );
 
 comment on table enum_tables.size is E'@enum';

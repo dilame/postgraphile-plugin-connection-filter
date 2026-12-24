@@ -44,6 +44,10 @@ query ($undefined: String) {
   parentExists_true: allFilterables(zzz_filter: {parentByParentIdExists: true}) { ...textConnection }
   enumTable_equalTo_large: allShirts(zzz_filter: {sizeBySizeCode: {zzz_equalTo: LARGE}}) { nodes { id } }
   enumTable_byUniqueAttribute_in_large: allShirts(zzz_filter: {sizeBySizeSortOrder: {zzz_in: [LARGE]}}) { nodes { id } }
+  enumTable_backward_equalTo_large: allSizeSystems(zzz_filter: {sizeByDefaultInSystemId: {zzz_equalTo: LARGE}}) { nodes { id } }
+  enumTable_backward_every_equalTo_large: allSizeSystems(zzz_filter: {sizesBySystemId: {zzz_every: {zzz_equalTo: LARGE}}}) { nodes { id } }
+  enumTable_backward_some_equalTo_large: allSizeSystems(zzz_filter: {sizesBySystemId: {zzz_some: {zzz_equalTo: LARGE}}}) { nodes { id } }
+  enumTable_backward_none_equalTo_large: allSizeSystems(zzz_filter: {sizesBySystemId: {zzz_none: {zzz_equalTo: LARGE}}}) { nodes { id } }
   # the following should all fail due to null and empty object checks:
   x_backward_name_equalTo_null: allFilterables(zzz_filter: {backwardByFilterableId: {name: {zzz_equalTo: null}}}) { ...textConnection }
   x_backward_name_null: allFilterables(zzz_filter: {backwardByFilterableId: {name: null}}) { ...textConnection }

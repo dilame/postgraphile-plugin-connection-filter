@@ -5,7 +5,7 @@ import type {
   PgRegistry,
   PgResource,
 } from "@dataplan/pg";
-import { makeAssertAllowed } from "./utils";
+import { makeAssertAllowed, setEnumAttribute } from "./utils";
 import type { GraphQLInputObjectType } from "graphql";
 
 import { version } from "./version";
@@ -476,6 +476,7 @@ export const PgConnectionArgFilterBackwardRelationsPlugin: GraphileConfig.Plugin
                             foreignTableExpression,
                             localAttributes,
                             remoteAttributes,
+                            setEnumAttribute,
                             sql
                           ) =>
                             function (
@@ -497,6 +498,7 @@ export const PgConnectionArgFilterBackwardRelationsPlugin: GraphileConfig.Plugin
                                   )}`
                                 );
                               });
+                              setEnumAttribute(foreignTable, sql, $subQuery);
                               $subQuery.ignoreUnlessAmended();
                               return $subQuery;
                             },
@@ -506,6 +508,7 @@ export const PgConnectionArgFilterBackwardRelationsPlugin: GraphileConfig.Plugin
                             foreignTableExpression,
                             localAttributes,
                             remoteAttributes,
+                            setEnumAttribute,
                             sql,
                           ]
                         ),
@@ -611,7 +614,7 @@ export const PgConnectionArgFilterBackwardRelationsPlugin: GraphileConfig.Plugin
                   description: `Every related \`${foreignTableTypeName}\` matches the filter criteria. All fields are combined with a logical ‘and.’`,
                   type: FilterType,
                   apply: EXPORTABLE(
-                    (assertAllowed, sql) =>
+                    (assertAllowed, foreignTable, setEnumAttribute, sql) =>
                       function (
                         $where: PgCondition<any>,
                         value: object | null
@@ -644,9 +647,11 @@ export const PgConnectionArgFilterBackwardRelationsPlugin: GraphileConfig.Plugin
                           );
                         });
                         $subQuery.ignoreUnlessAmended();
-                        return $subQuery.notPlan().andPlan();
+                        const $every = $subQuery.notPlan().andPlan();
+                        setEnumAttribute(foreignTable, sql, $every);
+                        return $every;
                       },
-                    [assertAllowed, sql]
+                    [assertAllowed, foreignTable, setEnumAttribute, sql]
                   ),
                 })
               ),
@@ -660,7 +665,7 @@ export const PgConnectionArgFilterBackwardRelationsPlugin: GraphileConfig.Plugin
                   description: `Some related \`${foreignTableTypeName}\` matches the filter criteria. All fields are combined with a logical ‘and.’`,
                   type: FilterType,
                   apply: EXPORTABLE(
-                    (assertAllowed, sql) =>
+                    (assertAllowed, foreignTable, setEnumAttribute, sql) =>
                       function ($where: PgCondition, value: object | null) {
                         assertAllowed(value, "object");
                         if (value == null) return;
@@ -689,10 +694,11 @@ export const PgConnectionArgFilterBackwardRelationsPlugin: GraphileConfig.Plugin
                             )}`
                           );
                         });
+                        setEnumAttribute(foreignTable, sql, $subQuery);
                         $subQuery.ignoreUnlessAmended();
                         return $subQuery;
                       },
-                    [assertAllowed, sql]
+                    [assertAllowed, foreignTable, setEnumAttribute, sql]
                   ),
                 })
               ),
@@ -706,7 +712,7 @@ export const PgConnectionArgFilterBackwardRelationsPlugin: GraphileConfig.Plugin
                   description: `No related \`${foreignTableTypeName}\` matches the filter criteria. All fields are combined with a logical ‘and.’`,
                   type: FilterType,
                   apply: EXPORTABLE(
-                    (assertAllowed, sql) =>
+                    (assertAllowed, foreignTable, setEnumAttribute, sql) =>
                       function ($where: PgCondition, value: object | null) {
                         assertAllowed(value, "object");
                         if (value == null) return;
@@ -735,10 +741,11 @@ export const PgConnectionArgFilterBackwardRelationsPlugin: GraphileConfig.Plugin
                             )}`
                           );
                         });
+                        setEnumAttribute(foreignTable, sql, $subQuery);
                         $subQuery.ignoreUnlessAmended();
                         return $subQuery;
                       },
-                    [assertAllowed, sql]
+                    [assertAllowed, foreignTable, setEnumAttribute, sql]
                   ),
                 })
               ),

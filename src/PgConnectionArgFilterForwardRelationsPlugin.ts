@@ -5,7 +5,7 @@ import type {
   PgCodecWithAttributes,
   PgResource,
 } from "@dataplan/pg";
-import { makeAssertAllowed } from "./utils";
+import { makeAssertAllowed, setEnumAttribute } from "./utils";
 import type { GraphQLInputObjectType } from "graphql";
 import { EXPORTABLE } from "./EXPORTABLE";
 import type { SQL } from "pg-sql2";
@@ -13,7 +13,7 @@ import type { SQL } from "pg-sql2";
 import { version } from "./version";
 
 const pgConnectionFilterApplySingleRelation = EXPORTABLE(
-  () =>
+  (setEnumAttribute) =>
     (
       assertAllowed: ReturnType<typeof makeAssertAllowed>,
       foreignTable: PgResource,
@@ -38,21 +38,11 @@ const pgConnectionFilterApplySingleRelation = EXPORTABLE(
           }.${sql.identifier(remoteAttribute as string)}`
         );
       });
-      // The filter type of an `@enum` table is the enum's own filter, so its
-      // operators apply to the attribute the enum is built from.
-      const enumAttribute =
-        foreignTable.codec.extensions?.tags?.enum &&
-        foreignTable.uniques.find((u) => u.isPrimary)?.attributes[0];
-      if (enumAttribute) {
-        $subQuery.extensions.pgFilterAttribute = {
-          codec: foreignTable.codec.attributes![enumAttribute].codec,
-          expression: sql`${$subQuery.alias}.${sql.identifier(enumAttribute)}`,
-        };
-      }
+      setEnumAttribute(foreignTable, sql, $subQuery);
       $subQuery.ignoreUnlessAmended();
       return $subQuery;
     },
-  [],
+  [setEnumAttribute],
   "pgConnectionFilterApplySingleRelation"
 );
 

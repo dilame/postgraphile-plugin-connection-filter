@@ -9494,6 +9494,34 @@ exports[`relations.graphql 1`] = `
     "children_some_or_empty": {
       "totalCount": 5,
     },
+    "enumTable_backward_equalTo_large": {
+      "nodes": [
+        {
+          "id": 2,
+        },
+      ],
+    },
+    "enumTable_backward_every_equalTo_large": {
+      "nodes": [
+        {
+          "id": 2,
+        },
+      ],
+    },
+    "enumTable_backward_none_equalTo_large": {
+      "nodes": [
+        {
+          "id": 1,
+        },
+      ],
+    },
+    "enumTable_backward_some_equalTo_large": {
+      "nodes": [
+        {
+          "id": 2,
+        },
+      ],
+    },
     "enumTable_byUniqueAttribute_in_large": {
       "nodes": [
         {
