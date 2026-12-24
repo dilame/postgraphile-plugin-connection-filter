@@ -6308,6 +6308,26 @@ exports[`enumTypes.enum.graphql 1`] = `
 }
 `;
 
+exports[`interfaceConnection.graphql 1`] = `
+{
+  "data": {
+    "allItems": {
+      "nodes": [
+        {
+          "commentsByItemId": {
+            "nodes": [
+              {
+                "id": 2,
+              },
+            ],
+          },
+        },
+      ],
+    },
+  },
+}
+`;
+
 exports[`logicalOperators.graphql 1`] = `
 {
   "data": {

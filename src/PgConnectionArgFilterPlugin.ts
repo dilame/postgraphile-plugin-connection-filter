@@ -410,6 +410,7 @@ export const PgConnectionArgFilterPlugin: GraphileConfig.Plugin = {
 
       // Add `filter` input argument to connection and simple collection types
       GraphQLObjectType_fields_field_args: commonFn,
+      GraphQLInterfaceType_fields_field_args: commonFn,
     },
   },
 };
@@ -417,7 +418,9 @@ export const PgConnectionArgFilterPlugin: GraphileConfig.Plugin = {
 function commonFn(
   args: GrafastFieldConfigArgumentMap,
   build: GraphileBuild.Build,
-  context: GraphileBuild.ContextObjectFieldsFieldArgs
+  context:
+    | GraphileBuild.ContextObjectFieldsFieldArgs
+    | GraphileBuild.ContextInterfaceFieldsFieldArgs
 ) {
   const {
     extend,

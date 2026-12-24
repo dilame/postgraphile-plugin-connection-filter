@@ -318,3 +318,27 @@ create table p.filterable_closure (
   depth integer not null
 );
 comment on table p.filterable_closure is E'@omit all';
+
+-- Relational polymorphism
+
+drop schema if exists polymorphic cascade;
+
+create schema polymorphic;
+
+create table polymorphic.items (
+  id serial primary key,
+  type text not null
+);
+
+create table polymorphic.topics (
+  id int primary key references polymorphic.items (id),
+  title text not null
+);
+
+comment on table polymorphic.items is E'@interface mode:relational\n@type TOPIC references:topics';
+
+create table polymorphic.comments (
+  id serial primary key,
+  item_id int not null references polymorphic.items (id),
+  body text not null
+);

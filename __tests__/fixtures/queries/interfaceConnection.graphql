@@ -1,0 +1,7 @@
+query {
+  allItems {
+    nodes {
+      commentsByItemId(zzz_filter: {body: {zzz_equalTo: "comment2"}}) { nodes { id } }
+    }
+  }
+}
